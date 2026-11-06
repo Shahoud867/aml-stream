@@ -31,3 +31,5 @@ paper/*.lot
 paper/*.out
 paper/*.toc
 paper/cn_phase2.pdf
+config.bat
+node_modules
