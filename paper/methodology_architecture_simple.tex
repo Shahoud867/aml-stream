@@ -1,0 +1,163 @@
+% Compile this file directly for the A3 figure. Define \StandeeLayout
+% before inputting it to produce the two-row portrait figure.
+\documentclass{article}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\ifdefined\StandeeLayout
+  \usepackage[paperwidth=204mm,paperheight=109mm,margin=0pt]{geometry}
+\else
+  \usepackage[paperwidth=356mm,paperheight=74mm,margin=0pt]{geometry}
+\fi
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\topskip}{0pt}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{helvet}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{Arial}{\setsansfont{Arial}}{\setsansfont{Latin Modern Sans}}
+\fi
+\renewcommand{\familydefault}{\sfdefault}
+
+\definecolor{forest}{HTML}{153C31}
+\definecolor{ink}{HTML}{202F29}
+\definecolor{muted}{HTML}{465A50}
+\definecolor{sage}{HTML}{DDE7D9}
+\definecolor{olive}{HTML}{D5DEAB}
+\definecolor{line}{HTML}{C1CDBF}
+\definecolor{ivory}{HTML}{FFFCF5}
+\definecolor{rose}{HTML}{F0DCD6}
+\definecolor{brick}{HTML}{963F35}
+
+\tikzset{
+  flow/.style={-{Stealth[length=2.4mm,width=1.8mm]}, draw=forest, line width=1.15pt},
+  soft flow/.style={-{Stealth[length=1.7mm,width=1.3mm]}, draw=muted, line width=.75pt},
+  icon stroke/.style={draw=forest, line width=1.15pt, line cap=round, line join=round},
+  stage heading/.style={anchor=west, inner sep=0pt, text=forest, font=\bfseries\fontsize{15.3}{17}\selectfont},
+  label/.style={inner sep=0pt, text=ink, font=\fontsize{11.8}{13}\selectfont},
+  small label/.style={inner sep=0pt, text=muted, font=\fontsize{10.5}{12}\selectfont},
+  key label/.style={inner sep=0pt, text=forest, font=\bfseries\fontsize{11.5}{13}\selectfont},
+  caption/.style={anchor=west, align=left, inner sep=0pt, text=muted, font=\fontsize{11.5}{14}\selectfont},
+  branch/.style={rounded corners=1.7mm, fill=sage},
+}
+
+% Shared panel shell. Every diagram uses a local 82 x 60 coordinate grid.
+\newcommand{\Stage}[3]{%
+  \path[fill=#3,draw=line,rounded corners=2.6mm,line width=.55pt] (0,0) rectangle (82,60);
+  \fill[forest] (7.5,52) circle[radius=3.9mm];
+  \node[text=white,font=\bfseries\fontsize{12}{13}\selectfont,inner sep=0pt] at (7.5,52) {#1};
+  \node[stage heading] at (14.1,52) {#2};
+}
+
+\newcommand{\CheckTestData}{%
+  \Stage{1}{Check the test data}{ivory}
+  % A payment stream and the documented benchmark boundary.
+  \draw[soft flow] (17,37) -- (35,37);
+  \draw[soft flow] (47,37) -- (65,37);
+  \foreach \x/\letter in {12/A,41/B,70/C}{
+    \filldraw[fill=sage,draw=forest,line width=.85pt] (\x,37) circle[radius=4mm];
+    \node[key label] at (\x,37) {\letter};
+  }
+  \node[small label] at (27,41) {\$120};
+  \node[small label] at (56,41) {\$75};
+  \path[fill=sage,rounded corners=1.5mm] (6,17) rectangle (49,28);
+  \path[fill=rose,rounded corners=1.5mm] (50.7,17) rectangle (76,28);
+  \node[key label] at (27.5,22.6) {Main test period};
+  \node[small label,text=brick] at (63.3,22.6) {Artificial tail};
+  \draw[brick,line width=.8pt] (49.8,16.1) -- (49.8,29);
+  \node[caption] at (6,7.1) {Keep the main test period.\\Leave out the simulator tail.};
+}
+
+\newcommand{\KnownAtDecision}{%
+  \Stage{2}{Use only what is known}{ivory}
+  \path[fill=sage,rounded corners=1.5mm] (6,25) rectangle (52.5,41);
+  \path[fill=rose,rounded corners=1.5mm] (53.5,25) rectangle (76,41);
+  \node[key label] at (29.3,37) {Available payments};
+  \node[small label,text=brick] at (65,37) {Later data};
+  \draw[flow,line width=.9pt] (8,30) -- (52,30);
+  \draw[brick,dashed,line width=.85pt] (53,30) -- (74,30);
+  \foreach \x in {13,19,34,45}{\fill[forest] (\x,30) circle[radius=.85mm];}
+  \filldraw[fill=ivory,draw=forest,line width=.9pt] (26,30) circle[radius=1.45mm];
+  \draw[forest,line width=1.3pt] (53,24) -- (53,42);
+  \foreach \x in {61,70}{
+    \draw[brick,line width=.9pt] (\x-1.05,28.95) -- (\x+1.05,31.05)
+        (\x-1.05,31.05) -- (\x+1.05,28.95);
+  }
+  \node[small label] at (25.5,20.1) {Payment arrives};
+  \node[key label] at (53,20.1) {Decision};
+  \node[caption] at (6,7.1) {Use only data available\\at decision time.};
+}
+
+\newcommand{\ScorePayment}{%
+  \Stage{3}{Score the payment}{ivory}
+  \path[branch] (6,30.4) rectangle (76,43.9);
+  \path[branch,fill=olive] (6,13.7) rectangle (76,27.2);
+  \begin{scope}[shift={(17,37.2)}]
+    \draw[icon stroke,line width=.75pt] (-5,-3) -- (-.8,2.5) -- (4.6,-2) -- (-5,-3)
+       (-.8,2.5) -- (5.1,3.2);
+    \foreach \x/\y in {-5/-3,-.8/2.5,4.6/-2,5.1/3.2}{
+      \filldraw[fill=ivory,draw=forest,line width=.7pt] (\x,\y) circle[radius=1.15mm];
+    }
+  \end{scope}
+  \begin{scope}[shift={(17,20.5)}]
+    \fill[forest] (-4.5,-2.8) rectangle (-2.6,1.25)
+       (-.9,-2.8) rectangle (1,3.5) (2.7,-2.8) rectangle (4.6,.15);
+  \end{scope}
+  \node[key label,anchor=west] at (26,39.2) {Account connections};
+  \node[small label,anchor=west] at (26,34.6) {TD-GNN};
+  \node[key label,anchor=west] at (26,22.4) {Payment patterns};
+  \node[small label,anchor=west] at (26,17.8) {LightGBM};
+  \fill[forest] (71.7,37.2) circle[radius=1.3mm];
+  \fill[forest] (71.7,20.5) circle[radius=1.3mm];
+  \node[caption] at (6,6.1) {Compare two ways to score risk.};
+}
+
+\newcommand{\ActOnScore}{%
+  \Stage{4}{Alert before funds exit}{sage}
+  % The adaptive rule takes the LightGBM score as its input.
+  \node[key label,anchor=west] at (6,41) {High risk: alert now};
+  \node[small label,anchor=west] at (6,35.5) {Otherwise, recheck later};
+  % Shield blocks the path to the exit; the stopped arrow does not imply recovery of settled funds.
+  \begin{scope}[shift={(60,31)}]
+    \path[fill=forest] (0,12) -- (8,9) -- (8,2)
+        .. controls (8,-3) and (4,-6) .. (0,-8)
+        .. controls (-4,-6) and (-8,-3) .. (-8,2)
+        -- (-8,9) -- cycle;
+    \draw[white,line width=1.45pt,line cap=round] (-3.6,2.4) -- (-.9,-.2) -- (3.8,5);
+  \end{scope}
+  \filldraw[fill=ivory,draw=forest,line width=.85pt] (15,26.7) circle[radius=3mm];
+  \draw[flow] (19,26.7) -- (53,26.7);
+  \draw[muted,densely dashed,line width=.85pt] (68.2,26.7) -- (73,26.7);
+  \draw[muted,line width=.8pt] (73,24.5) rectangle (76,28.8);
+  \node[small label] at (74.4,20.6) {Exit};
+  \node[caption] at (6,7.1) {LightGBM guides alerts.\\Count money still stoppable.};
+}
+
+\begin{document}
+\noindent
+\ifdefined\StandeeLayout
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \path[use as bounding box] (0,0) rectangle (204,109);
+  \draw[flow] (96,81) -- (108,81);
+  \draw[flow] (198,56) -- (198,54) -- (101.5,54) -- (101.5,48.5) -- (96,48.5);
+  \draw[flow] (96,20.5) -- (108,20.5);
+  \begin{scope}[shift={(4,56)},x=1.12mm,y=.82mm]\CheckTestData\end{scope}
+  \begin{scope}[shift={(108,56)},x=1.12mm,y=.82mm]\KnownAtDecision\end{scope}
+  \begin{scope}[shift={(4,3)},x=1.12mm,y=.82mm]\ScorePayment\end{scope}
+  \begin{scope}[shift={(108,3)},x=1.12mm,y=.82mm]\ActOnScore\end{scope}
+\end{tikzpicture}%
+\else
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \path[use as bounding box] (0,0) rectangle (356,74);
+  \draw[flow] (85,36) -- (92,36);
+  \draw[flow] (174,36) -- (181,36);
+  \draw[flow] (263,27.5) -- (270,27.5);
+  \begin{scope}[shift={(3,7)}]\CheckTestData\end{scope}
+  \begin{scope}[shift={(92,7)}]\KnownAtDecision\end{scope}
+  \begin{scope}[shift={(181,7)}]\ScorePayment\end{scope}
+  \begin{scope}[shift={(270,7)}]\ActOnScore\end{scope}
+\end{tikzpicture}%
+\fi
+\end{document}
